@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Marketplace</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #3cf006; /* Light gray background */
+        }
+        /* Custom scrollbar for better aesthetics */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #e0e0e0;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+        /* Styles for custom modals */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        .modal-content {
+            background-color: white;
+            padding: 2rem;
+            border-radius: 0.75rem;
+            box-shadow: 0 10px 15px rgba(0, 0, 0, 0.1);
+            max-width: 90%;
+            width: 400px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Header Section -->
+    <header class="bg-white shadow-md p-4 sticky top-0 z-50">
+        <div class="container mx-auto flex justify-between items-center flex-wrap">
+            <a href="#home" class="text-2xl font-bold text-indigo-700 rounded-lg p-2 hover:bg-indigo-50 transition-colors">FAHARI COMPLEX</a>
+            <nav class="flex items-center space-x-4 mt-2 sm:mt-0">
+                <a href="#home" class="text-gray-700 hover:text-indigo-700 font-medium transition-colors p-2 rounded-lg hover:bg-gray-100">Home</a>
+                <a href="#sell" class="text-gray-700 hover:text-indigo-700 font-medium transition-colors p-2 rounded-lg hover:bg-gray-100">Sell Item</a>
+                <a href="#dashboard" class="text-gray-700 hover:text-indigo-700 font-medium transition-colors p-2 rounded-lg hover:bg-gray-100">My Listings</a>
+                <a href="#login" class="bg-indigo-600 text-white px-4 py-2 rounded-lg shadow-md hover:bg-indigo-700 transition-colors font-semibold">Login / Sign Up</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content Area - Conditionally rendered by JavaScript -->
+    <main class="flex-grow container mx-auto p-4 sm:p-6 lg:p-8">
+        <!-- Content will be injected here by JavaScript -->
+        <div id="content-area"></div>
+    </main>
+
+    <!-- Footer Section -->
+    <footer class="bg-gray-800 text-white p-6 mt-8 rounded-t-lg shadow-inner">
+        <div class="container mx-auto text-center">
+            <p>&copy; 2025 Secondhand Marketplace. All rights reserved.</p>
+            <div class="flex justify-center space-x-4 mt-4">
+                <a href="#" class="text-gray-400 hover:text-white transition-colors">Privacy Policy</a>
+                <a href="#" class="text-gray-400 hover:text-white transition-colors">Terms of Service</a>
+                <a href="#" class="text-gray-400 hover:text-white transition-colors">Contact Us</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // --- Global Mock Data (Accessible to all functions) ---
+        // In a real application, this data would come from your PHP backend via API calls.
+        let products = [
+            {
+                id: '1',
+                name: 'Vintage Leather Jacket',
+                price: 'KSh 4,500',
+                location: 'Nairobi',
+                description: 'Well-preserved vintage leather jacket, suitable for all seasons. Minor wear and tear, but adds to its character. Size M.',
+                imageUrl: 'https://placehold.co/600x400/9ca3af/ffffff?text=Jacket', // Example placeholder image
+                seller: 'Jane Doe',
+                postedDate: '2 days ago',
+                category: 'Apparel'
+            },
+            {
+                id: '2',
+                name: 'Used Bicycle (Mountain Bike)',
+                price: 'KSh 12,000',
+                location: 'Mombasa',
+                description: 'Sturdy mountain bike, 21 gears, disc brakes. Perfect for off-road adventures. Needs new tire tubes. Frame size L.',
+                imageUrl: 'https://placehold.co/600x400/9ca3af/ffffff?text=Bicycle',
+                seller: 'John Smith',
+                postedDate: '1 week ago',
+                category: 'Sporting Goods'
+            },
+            {
+                id: '3',
+                name: 'Antique Wooden Chair',
+                price: 'KSh 7,800',
+                location: 'Kisumu',
+                description: 'Hand-carved antique chair, solid wood. Great as a decorative piece or for light use. Some natural cracks due to age.',
+                imageUrl: 'https://placehold.co/600x400/9ca3af/ffffff?text=Chair',
+                seller: 'Alice Brown',
+                postedDate: '3 days ago',
+                category: 'Furniture'
+            },
+            {
+                id: '4',
+                name: 'Sony WH-1000XM4 Headphones',
+                price: 'KSh 18,000',
+                location: 'Nairobi',
+                description: 'Excellent condition noise-cancelling headphones. Comes with original case and cables. Barely used.',
+                imageUrl: 'https://placehold.co/600x400/9ca3af/ffffff?text=Headphones',
+                seller: 'Bob Johnson',
+                postedDate: '5 days ago',
+                category: 'Electronics'
+            },
+             {
+                id: '5',
+                name: 'Gardening Tool Set',
+                price: 'KSh 2,500',
+                location: 'Eldoret',
+                description: 'Complete set of gardening tools, including shovel, rake, pruning shears, and gloves. High-quality steel construction.',
+                imageUrl: 'https://placehold.co/600x400/9ca3af/ffffff?text=Gardening+Tools',
+                seller: 'Carol White',
+                postedDate: '4 days ago',
+                category: 'Home & Garden'
+            },
+            {
+                id: '6',
+                name: 'Children\'s Story Books Collection',
+                price: 'KSh 1,500',
+                location: 'Nakuru',
+                description: 'A collection of 10 classic children\'s story books, suitable for ages 4-8. Good condition, some minor cover wear.',
+                imageUrl: 'https://placehold.co/600x400/9ca3af/ffffff?text=Books',
+                seller: 'David Green',
+                postedDate: '1 week ago',
+                category: 'Books'
+            }
+        ];
+
+        // --- Custom Modal Functions (to replace alert/confirm) ---
+
+        /**
+         * Shows a custom alert modal.
+         * @param {string} message The message to display.
+         * @param {string} [title='Notification'] The title of the modal.
+         * @param {string} [buttonText='OK'] The text for the close button.
+         * @param {string} [buttonClass='bg-indigo-600 hover:bg-indigo-700'] Tailwind classes for the button.
+         */
+        function showCustomAlert(message, title = 'Notification', buttonText = 'OK', buttonClass = 'bg-indigo-600 hover:bg-indigo-700') {
+            const modalOverlay = document.createElement('div');
+            modalOverlay.className = 'modal-overlay';
+            modalOverlay.innerHTML = `
+                <div class="modal-content">
+                    <h3 class="text-2xl font-bold text-gray-800 mb-4">${title}</h3>
+                    <p class="text-gray-700 mb-6">${message}</p>
+                    <button class="${buttonClass} text-white px-5 py-2 rounded-lg transition-colors" onclick="this.parentNode.parentNode.remove()">${buttonText}</button>
+                </div>
+            `;
+            document.body.appendChild(modalOverlay);
+        }
+
+        /**
+         * Shows a custom confirmation modal.
+         * @param {string} message The message to display.
+         * @param {string} [title='Confirm Action'] The title of the modal.
+         * @param {string} [confirmText='Confirm'] Text for the confirm button.
+         * @param {string} [cancelText='Cancel'] Text for the cancel button.
+         * @returns {Promise<boolean>} A promise that resolves to true if confirmed, false otherwise.
+         */
+        function showCustomConfirm(message, title = 'Confirm Action', confirmText = 'Confirm', cancelText = 'Cancel') {
+            return new Promise((resolve) => {
+                const modalOverlay = document.createElement('div');
+                modalOverlay.className = 'modal-overlay';
+                modalOverlay.innerHTML = `
+                    <div class="modal-content">
+                        <h3 class="text-2xl font-bold text-gray-800 mb-4">${title}</h3>
+                        <p class="text-gray-700 mb-6">${message}</p>
+                        <div class="flex justify-center space-x-4">
+                            <button class="bg-red-600 text-white px-5 py-2 rounded-lg hover:bg-red-700 transition-colors" id="modal-confirm-btn">${confirmText}</button>
+                            <button class="bg-gray-300 text-gray-800 px-5 py-2 rounded-lg hover:bg-gray-400 transition-colors" id="modal-cancel-btn">${cancelText}</button>
+                        </div>
+                    </div>
+                `;
+                document.body.appendChild(modalOverlay);
+
+                document.getElementById('modal-confirm-btn').addEventListener('click', () => {
+                    modalOverlay.remove();
+                    resolve(true);
+                });
+
+                document.getElementById('modal-cancel-btn').addEventListener('click', () => {
+                    modalOverlay.remove();
+                    resolve(false);
+                });
+            });
+        }
+
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const contentArea = document.getElementById('content-area');
+
+            // --- Page Rendering Functions ---
+
+            // Home Page (Product Listings)
+            const renderHomePage = () => {
+                contentArea.innerHTML = `
+                    <section class="mb-8">
+                        <h1 class="text-4xl font-extrabold text-gray-900 mb-4 text-center">Discover Amazing Deals!</h1>
+                        <p class="text-xl text-gray-600 text-center mb-8">Find pre-loved treasures near you.</p>
+                        <div class="flex flex-col sm:flex-row items-center justify-center space-y-4 sm:space-y-0 sm:space-x-4 mb-8">
+                            <input type="text" id="search-input" placeholder="Search products..." class="p-3 border border-gray-300 rounded-lg shadow-sm focus:ring-indigo-500 focus:border-indigo-500 w-full sm:w-1/2 md:w-1/3">
+                            <select id="category-filter" class="p-3 border border-gray-300 rounded-lg shadow-sm focus:ring-indigo-500 focus:border-indigo-500 w-full sm:w-1/4 md:w-1/5">
+                                <option value="">All Categories</option>
+                                <option value="Apparel">Apparel</option>
+                                <option value="Electronics">Electronics</option>
+                                <option value="Furniture">Furniture</option>
+                                <option value="Sporting Goods">Sporting Goods</option>
+                                <option value="Home & Garden">Home & Garden</option>
+                                <option value="Books">Books</option>
+                                <!-- Add more categories as needed -->
+                            </select>
+                            <button id="apply-filter-btn" class="bg-indigo-600 text-white px-5 py-3 rounded-lg shadow-md hover:bg-indigo-700 transition-colors font-semibold w-full sm:w-auto">Apply Filters</button>
+                        </div>
+                    </section>
+
+                    <section>
+                        <h2 class="text-3xl font-bold text-gray-800 mb-6">Latest Listings</h2>
+                        <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                            <!-- Product cards will be injected here -->
+                        </div>
+                    </section>
+                `;
+                const productGrid = document.getElementById('product-grid');
+                const searchInput = document.getElementById('search-input');
+                const categoryFilter = document.getElementById('category-filter');
+                const applyFilterBtn = document.getElementById('apply-filter-btn');
+
+                const displayProducts = (filteredProducts) => {
+                    productGrid.innerHTML = filteredProducts.map(product => `
+                        <div class="bg-white rounded-lg shadow-lg overflow-hidden transform transition-transform duration-300 hover:scale-105 hover:shadow-xl">
+                            <img src="${product.imageUrl}" alt="${product.name}" class="w-full h-48 object-cover">
+                            <div class="p-5">
+                                <h3 class="text-xl font-semibold text-gray-800 mb-2">${product.name}</h3>
+                                <p class="text-indigo-600 font-bold text-lg mb-2">${product.price}</p>
+                                <p class="text-gray-600 text-sm mb-4">Location: ${product.location}</p>
+                                <button data-id="${product.id}" class="view-product-btn bg-indigo-500 text-white px-4 py-2 rounded-lg shadow-md hover:bg-indigo-600 transition-colors w-full">View Details</button>
+                            </div>
+                        </div>
+                    `).join('');
+
+                    document.querySelectorAll('.view-product-btn').forEach(button => {
+                        button.addEventListener('click', (e) => {
+                            const productId = e.target.dataset.id;
+                            navigateTo('product', productId);
+                        });
+                    });
+                };
+
+                const applyFilters = () => {
+                    const searchTerm = searchInput.value.toLowerCase();
+                    const selectedCategory = categoryFilter.value;
+
+                    const filtered = products.filter(product => {
+                        const matchesSearch = product.name.toLowerCase().includes(searchTerm) ||
+                                              product.description.toLowerCase().includes(searchTerm) ||
+                                              product.location.toLowerCase().includes(searchTerm);
+                        const matchesCategory = selectedCategory === '' || product.category === selectedCategory;
+                        return matchesSearch && matchesCategory;
+                    });
+                    displayProducts(filtered);
+                };
+
+                applyFilterBtn.addEventListener('click', applyFilters);
+                searchInput.addEventListener('keyup', applyFilters); // Live search
+                categoryFilter.addEventListener('change', applyFilters); // Live category filter
+
+                displayProducts(products); // Initial display of all products
+            };
+
+            // Product Detail Page
+            const renderProductDetailPage = (productId) => {
+                const product = products.find(p => p.id === productId);
+                if (!product) {
+                    contentArea.innerHTML = `
+                        <div class="bg-white p-8 rounded-lg shadow-lg text-center">
+                            <h2 class="text-3xl font-bold text-red-600 mb-4">Product Not Found!</h2>
+                            <p class="text-gray-600 mb-6">The product you are looking for does not exist or has been removed.</p>
+                            <button onclick="navigateTo('home')" class="bg-indigo-600 text-white px-6 py-3 rounded-lg shadow-md hover:bg-indigo-700 transition-colors font-semibold">Back to Home</button>
+                        </div>
+                    `;
+                    return;
+                }
+
+                contentArea.innerHTML = `
+                    <div class="bg-white rounded-lg shadow-lg p-6 sm:p-8 flex flex-col lg:flex-row gap-6">
+                        <div class="lg:w-1/2">
+                            <img src="${product.imageUrl}" alt="${product.name}" class="w-full h-96 object-cover rounded-lg shadow-md">
+                        </div>
+                        <div class="lg:w-1/2">
+                            <h1 class="text-4xl font-extrabold text-gray-900 mb-4">${product.name}</h1>
+                            <p class="text-indigo-700 font-bold text-3xl mb-4">${product.price}</p>
+                            <div class="text-gray-700 text-lg mb-4">
+                                <p><strong>Location:</strong> ${product.location}</p>
+                                <p><strong>Category:</strong> ${product.category}</p>
+                                <p><strong>Seller:</strong> ${product.seller}</p>
+                                <p><strong>Posted:</strong> ${product.postedDate}</p>
+                            </div>
+                            <h2 class="text-2xl font-semibold text-gray-800 mb-2">Description</h2>
+                            <p class="text-gray-700 mb-6 leading-relaxed">${product.description}</p>
+                            <div class="flex flex-col sm:flex-row gap-4">
+                                <button class="bg-green-600 text-white px-6 py-3 rounded-lg shadow-md hover:bg-green-700 transition-colors font-semibold flex-grow">Contact Seller</button>
+                                <button class="bg-indigo-600 text-white px-6 py-3 rounded-lg shadow-md hover:bg-indigo-700 transition-colors font-semibold flex-grow">Add to Favorites</button>
+                            </div>
+                             <button onclick="navigateTo('home')" class="mt-6 bg-gray-200 text-gray-800 px-6 py-3 rounded-lg shadow-md hover:bg-gray-300 transition-colors font-semibold w-full">Back to Listings</button>
+                        </div>
+                    </div>
+                `;
+            };
+
+            // Sell Product Page
+            const renderSellProductPage = () => {
+                contentArea.innerHTML = `
+                    <div class="bg-white p-6 sm:p-8 rounded-lg shadow-lg max-w-2xl mx-auto">
+                        <h1 class="text-3xl font-bold text-gray-900 mb-6 text-center">List Your Item for Sale</h1>
+                        <form id="sell-item-form" class="space-y-5">
+                            <div>
+                                <label for="product-name" class="block text-gray-700 text-sm font-medium mb-2">Product Name <span class="text-red-500">*</span></label>
+                                <input type="text" id="product-name" name="productName" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500" placeholder="e.g., iPhone 13 Pro Max" required>
+                            </div>
+                            <div>
+                                <label for="product-price" class="block text-gray-700 text-sm font-medium mb-2">Price (KSh) <span class="text-red-500">*</span></label>
+                                <input type="number" id="product-price" name="productPrice" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500" placeholder="e.g., 25000" required min="1">
+                            </div>
+                            <div>
+                                <label for="product-location" class="block text-gray-700 text-sm font-medium mb-2">Location <span class="text-red-500">*</span></label>
+                                <input type="text" id="product-location" name="productLocation" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500" placeholder="e.g., Nairobi, CBD" required>
+                            </div>
+                            <div>
+                                <label for="product-category" class="block text-gray-700 text-sm font-medium mb-2">Category <span class="text-red-500">*</span></label>
+                                <select id="product-category" name="productCategory" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500" required>
+                                    <option value="">Select a category</option>
+                                    <option value="Apparel">Apparel</option>
+                                    <option value="Electronics">Electronics</option>
+                                    <option value="Furniture">Furniture</option>
+                                    <option value="Sporting Goods">Sporting Goods</option>
+                                    <option value="Home & Garden">Home & Garden</option>
+                                    <option value="Books">Books</option>
+                                    <option value="Vehicles">Vehicles</option>
+                                    <option value="Real Estate">Real Estate</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="product-description" class="block text-gray-700 text-sm font-medium mb-2">Product Description <span class="text-red-500">*</span></label>
+                                <textarea id="product-description" name="productDescription" rows="5" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500" placeholder="Provide a detailed description of your item, including condition, features, and any flaws." required></textarea>
+                            </div>
+                            <div>
+                                <label for="product-image" class="block text-gray-700 text-sm font-medium mb-2">Product Image (URL) <span class="text-red-500">*</span></label>
+                                <input type="url" id="product-image" name="productImage" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500" placeholder="e.g., https://example.com/your-image.jpg" required>
+                                <p class="text-xs text-gray-500 mt-1">For demonstration, please use a direct image URL (e.g., from Placehold.co). In a real app, this would be a file upload.</p>
+                            </div>
+                            <button type="submit" class="w-full bg-indigo-600 text-white px-6 py-3 rounded-lg shadow-md hover:bg-indigo-700 transition-colors font-semibold text-lg">List Item</button>
+                        </form>
+                        <div id="form-message" class="mt-4 p-3 rounded-lg text-center hidden"></div>
+                    </div>
+                `;
+
+                const form = document.getElementById('sell-item-form');
+                const formMessage = document.getElementById('form-message');
+
+                form.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    // In a real application, you would send this data to your PHP backend via fetch API.
+                    // Example:
+                    // fetch('/api/list_product.php', {
+                    //     method: 'POST',
+                    //     headers: { 'Content-Type': 'application/json' },
+                    //     body: JSON.stringify({
+                    //         name: document.getElementById('product-name').value,
+                    //         price: document.getElementById('product-price').value,
+                    //         // ... other form fields
+                    //     })
+                    // })
+                    // .then(response => response.json())
+                    // .then(data => {
+                    //     if (data.success) {
+                    //         formMessage.className = 'mt-4 p-3 rounded-lg text-center bg-green-100 text-green-700';
+                    //         formMessage.textContent = 'Product listed successfully!';
+                    //         formMessage.style.display = 'block';
+                    //         form.reset(); // Clear form
+                    //         // Optionally, navigate to user's listings or home page
+                    //         // setTimeout(() => navigateTo('dashboard'), 2000);
+                    //     } else {
+                    //         formMessage.className = 'mt-4 p-3 rounded-lg text-center bg-red-100 text-red-700';
+                    //         formMessage.textContent = 'Error listing product: ' + (data.message || 'Unknown error');
+                    //         formMessage.style.display = 'block';
+                    //     }
+                    // })
+                    // .catch(error => {
+                    //     formMessage.className = 'mt-4 p-3 rounded-lg text-center bg-red-100 text-red-700';
+                    //     formMessage.textContent = 'Network error: ' + error.message;
+                    //     formMessage.style.display = 'block';
+                    // });
+
+                    // For demonstration:
+                    formMessage.className = 'mt-4 p-3 rounded-lg text-center bg-green-100 text-green-700';
+                    formMessage.textContent = 'Product listed successfully! (Simulated)';
+                    formMessage.style.display = 'block';
+                    form.reset();
+                    // Simulate adding to mock products for immediate viewing (in a real app, this comes from backend)
+                    const newProduct = {
+                        id: (products.length + 1).toString(),
+                        name: document.getElementById('product-name').value,
+                        price: `KSh ${parseFloat(document.getElementById('product-price').value).toLocaleString()}`,
+                        location: document.getElementById('product-location').value,
+                        description: document.getElementById('product-description').value,
+                        imageUrl: document.getElementById('product-image').value || 'https://placehold.co/600x400/9ca3af/ffffff?text=New+Item',
+                        seller: 'Current User (You)', // This would come from user session
+                        postedDate: 'just now',
+                        category: document.getElementById('product-category').value
+                    };
+                    products.unshift(newProduct); // Add to beginning
+                    setTimeout(() => {
+                        formMessage.style.display = 'none';
+                        navigateTo('home'); // Go back to home after successful listing
+                    }, 2000);
+                });
+            };
+
+            // User Dashboard / My Listings Page
+            const renderUserDashboardPage = () => {
+                // Filter by current user (mock) - adjust 'Current User (You)' to a dynamic user ID in a real app
+                const userProducts = products.filter(p => p.seller === 'Current User (You)');
+
+                contentArea.innerHTML = `
+                    <div class="bg-white p-6 sm:p-8 rounded-lg shadow-lg">
+                        <h1 class="text-3xl font-bold text-gray-900 mb-6 text-center">My Listings</h1>
+                        ${userProducts.length > 0 ? `
+                            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                                ${userProducts.map(product => `
+                                    <div class="bg-gray-50 rounded-lg shadow-md overflow-hidden border border-gray-200">
+                                        <img src="${product.imageUrl}" alt="${product.name}" class="w-full h-40 object-cover">
+                                        <div class="p-4">
+                                            <h3 class="text-xl font-semibold text-gray-800 mb-1">${product.name}</h3>
+                                            <p class="text-indigo-600 font-bold text-lg mb-2">${product.price}</p>
+                                            <p class="text-gray-600 text-sm mb-3">Location: ${product.location} | Posted: ${product.postedDate}</p>
+                                            <div class="flex space-x-2">
+                                                <button data-id="${product.id}" class="view-product-btn bg-indigo-500 text-white px-4 py-2 rounded-lg text-sm hover:bg-indigo-600 transition-colors flex-grow">View</button>
+                                                <button data-id="${product.id}" class="edit-product-btn bg-yellow-500 text-white px-4 py-2 rounded-lg text-sm hover:bg-yellow-600 transition-colors flex-grow">Edit</button>
+                                                <button data-id="${product.id}" class="delete-product-btn bg-red-500 text-white px-4 py-2 rounded-lg text-sm hover:bg-red-600 transition-colors flex-grow">Delete</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        ` : `
+                            <div class="text-center p-8 bg-gray-100 rounded-lg">
+                                <p class="text-gray-600 text-lg mb-4">You haven't listed any items yet.</p>
+                                <button onclick="navigateTo('sell')" class="bg-indigo-600 text-white px-6 py-3 rounded-lg shadow-md hover:bg-indigo-700 transition-colors font-semibold">List Your First Item!</button>
+                            </div>
+                        `}
+                    </div>
+                `;
+
+                document.querySelectorAll('.view-product-btn').forEach(button => {
+                    button.addEventListener('click', (e) => {
+                        const productId = e.target.dataset.id;
+                        navigateTo('product', productId);
+                    });
+                });
+
+                document.querySelectorAll('.edit-product-btn').forEach(button => {
+                    button.addEventListener('click', (e) => {
+                        const productId = e.target.dataset.id;
+                        showCustomAlert(`Edit functionality for product ID: ${productId} is not implemented in this demo. You would load a form here to update product details.`, 'Edit Product');
+                    });
+                });
+
+                document.querySelectorAll('.delete-product-btn').forEach(button => {
+                    button.addEventListener('click', async (e) => {
+                        const productId = e.target.dataset.id;
+                        const confirmed = await showCustomConfirm(`Are you sure you want to delete product ID: ${productId}?`, 'Confirm Deletion', 'Yes, Delete', 'No, Cancel');
+                        if (confirmed) {
+                            // In a real app, send delete request to PHP backend
+                            // For demo: remove from mock array and re-render
+                            const index = products.findIndex(p => p.id === productId);
+                            if (index !== -1) {
+                                products.splice(index, 1);
+                                renderUserDashboardPage(); // Re-render dashboard
+                                showCustomAlert('Product deleted successfully! (Simulated)', 'Success');
+                            }
+                        }
+                    });
+                });
+            };
+
+            // Login / Sign Up Page (Placeholder)
+            const renderLoginPage = () => {
+                contentArea.innerHTML = `
+                    <div class="bg-white p-6 sm:p-8 rounded-lg shadow-lg max-w-md mx-auto">
+                        <h1 class="text-3xl font-bold text-gray-900 mb-6 text-center">Login / Sign Up</h1>
+                        <form id="login-form" class="space-y-4">
+                            <div>
+                                <label for="email" class="block text-gray-700 text-sm font-medium mb-2">Email</label>
+                                <input type="email" id="email" name="email" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500" placeholder="your@example.com" required>
+                            </div>
+                            <div>
+                                <label for="password" class="block text-gray-700 text-sm font-medium mb-2">Password</label>
+                                <input type="password" id="password" name="password" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500" placeholder="********" required>
+                            </div>
+                            <button type="submit" class="w-full bg-indigo-600 text-white px-6 py-3 rounded-lg shadow-md hover:bg-indigo-700 transition-colors font-semibold">Login</button>
+                            <p class="text-center text-gray-600">Don't have an account? <a href="#" class="text-indigo-600 hover:underline">Sign Up</a></p>
+                        </form>
+                        <div id="login-message" class="mt-4 p-3 rounded-lg text-center hidden"></div>
+                    </div>
+                `;
+                const form = document.getElementById('login-form');
+                const loginMessage = document.getElementById('login-message');
+
+                form.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    // Simulate login
+                    loginMessage.className = 'mt-4 p-3 rounded-lg text-center bg-blue-100 text-blue-700';
+                    loginMessage.textContent = 'Login functionality not implemented in this demo. Redirecting to home...';
+                    loginMessage.style.display = 'block';
+                    setTimeout(() => {
+                        loginMessage.style.display = 'none';
+                        navigateTo('home');
+                    }, 2000);
+                });
+            };
+
+            // --- Navigation Logic ---
+            // This function is now made globally accessible for onclick attributes
+            window.navigateTo = (page, param = null) => {
+                history.pushState({ page: page, param: param }, '', `#${page}${param ? '/' + param : ''}`);
+                loadPage(page, param);
+            };
+
+            const loadPage = (page, param = null) => {
+                switch (page) {
+                    case 'home':
+                        renderHomePage();
+                        break;
+                    case 'product':
+                        renderProductDetailPage(param);
+                        break;
+                    case 'sell':
+                        renderSellProductPage();
+                        break;
+                    case 'dashboard':
+                        renderUserDashboardPage();
+                        break;
+                    case 'login':
+                        renderLoginPage();
+                        break;
+                    default:
+                        renderHomePage(); // Default to home if invalid page
+                        break;
+                }
+            };
+
+            // Handle initial page load and browser history
+            const handleLocationChange = () => {
+                const hash = window.location.hash.substring(1); // Remove '#'
+                const parts = hash.split('/');
+                const page = parts[0] || 'home';
+                const param = parts[1] || null;
+                loadPage(page, param);
+            };
+
+            window.addEventListener('popstate', handleLocationChange); // For back/forward button
+            document.querySelectorAll('nav a').forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const href = e.target.getAttribute('href').substring(1); // Remove '#'
+                    window.navigateTo(href); // Use the global navigateTo
+                });
+            });
+
+            // Initial page load
+            handleLocationChange();
+        });
+    </script>
+</body>
+</html>
